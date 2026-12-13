@@ -36,7 +36,7 @@ if(FIELDFLEET_WITH_ROS)
         find_package(launch_testing_ament_cmake REQUIRED)
         foreach(scenario IN ITEMS baseline crash blocked proximity)
             add_launch_test(test/test_survey_launch.py TARGET "survey_${scenario}" TIMEOUT 60
-                ARGS "scenario:=${scenario}" APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/test")
+                APPEND_ENV "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/test" ARGS "scenario:=${scenario}")
         endforeach()
     endif()
 

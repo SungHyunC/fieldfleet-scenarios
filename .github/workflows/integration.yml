@@ -34,6 +34,7 @@ jobs:
             results/seed-${{ matrix.seed }}/
             build/fieldfleet_scenarios/launch_test/
             build/fieldfleet_scenarios/test_results/
+            build/fieldfleet_scenarios/Testing/Temporary/
             log/latest_test/fieldfleet_scenarios/
           if-no-files-found: warn
           retention-days: 14
