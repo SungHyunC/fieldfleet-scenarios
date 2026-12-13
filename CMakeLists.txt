@@ -26,7 +26,7 @@ if(FIELDFLEET_WITH_ROS)
     find_package(std_msgs REQUIRED)
 
     add_executable(fieldfleet_survey src/survey_node.cpp)
-    target_link_libraries(fieldfleet_survey PRIVATE fieldfleet_survey_core)
+    target_link_libraries(fieldfleet_survey fieldfleet_survey_core)
     ament_target_dependencies(fieldfleet_survey rclcpp rosbag2_cpp std_msgs)
 
     install(TARGETS fieldfleet_survey DESTINATION lib/${PROJECT_NAME})
