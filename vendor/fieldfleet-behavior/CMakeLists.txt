@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.16)
+project(fieldfleet_behavior VERSION 0.1.0 LANGUAGES CXX)
+
+set(fieldfleet_behavior_standalone OFF)
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+    set(fieldfleet_behavior_standalone ON)
+endif()
+
+option(FIELDFLEET_BEHAVIOR_BUILD_TESTS "Build behavior tests" ${fieldfleet_behavior_standalone})
+option(FIELDFLEET_BEHAVIOR_BUILD_EXAMPLES "Build behavior examples" ${fieldfleet_behavior_standalone})
+
+add_library(fieldfleet_behavior src/behavior.cpp)
+add_library(fieldfleet::behavior ALIAS fieldfleet_behavior)
+target_include_directories(fieldfleet_behavior PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_features(fieldfleet_behavior PUBLIC cxx_std_17)
+set_target_properties(fieldfleet_behavior PROPERTIES CXX_EXTENSIONS OFF)
+
+if(FIELDFLEET_BEHAVIOR_BUILD_TESTS)
+    enable_testing()
+    add_executable(fieldfleet_behavior_tests tests/behavior_test.cpp)
+    target_link_libraries(fieldfleet_behavior_tests PRIVATE fieldfleet::behavior)
+    foreach(case IN ITEMS nominal validation events geometry route fault deadlines priority terminal independence)
+        add_test(NAME fieldfleet_behavior_${case} COMMAND fieldfleet_behavior_tests ${case})
+    endforeach()
+endif()
+
+if(FIELDFLEET_BEHAVIOR_BUILD_EXAMPLES)
+    add_executable(fieldfleet_behavior_example examples/mission.cpp)
+    target_link_libraries(fieldfleet_behavior_example PRIVATE fieldfleet::behavior)
+endif()

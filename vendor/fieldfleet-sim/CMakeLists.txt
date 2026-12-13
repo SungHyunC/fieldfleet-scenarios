@@ -1,0 +1,30 @@
+cmake_minimum_required(VERSION 3.16)
+project(fieldfleet_sim VERSION 0.1.0 LANGUAGES CXX)
+
+set(fieldfleet_sim_standalone OFF)
+if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
+    set(fieldfleet_sim_standalone ON)
+endif()
+
+option(FIELDFLEET_SIM_BUILD_TESTS "Build FieldFleet simulator tests" ${fieldfleet_sim_standalone})
+option(FIELDFLEET_SIM_BUILD_EXAMPLE "Build the FieldFleet simulator example" ${fieldfleet_sim_standalone})
+
+add_library(fieldfleet_sim STATIC src/sim.cpp)
+add_library(fieldfleet::sim ALIAS fieldfleet_sim)
+target_compile_features(fieldfleet_sim PUBLIC cxx_std_17)
+target_include_directories(fieldfleet_sim PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+set_target_properties(fieldfleet_sim PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
+
+if(FIELDFLEET_SIM_BUILD_EXAMPLE)
+    add_executable(fieldfleet_sim_example examples/survey.cpp)
+    target_link_libraries(fieldfleet_sim_example PRIVATE fieldfleet::sim)
+endif()
+
+if(FIELDFLEET_SIM_BUILD_TESTS)
+    enable_testing()
+    add_executable(fieldfleet_sim_tests tests/sim_tests.cpp)
+    target_link_libraries(fieldfleet_sim_tests PRIVATE fieldfleet::sim)
+    foreach(test_case IN ITEMS motion wrap altitude faults isolation invalid overflow replay)
+        add_test(NAME fieldfleet_sim.${test_case} COMMAND fieldfleet_sim_tests ${test_case})
+    endforeach()
+endif()

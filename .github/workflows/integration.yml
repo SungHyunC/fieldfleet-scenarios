@@ -1,0 +1,39 @@
+name: Seeded ROS 2 integration
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  survey:
+    name: Jazzy survey (seed ${{ matrix.seed }})
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base-noble
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [7, 42, 101]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install Jazzy test and bag dependencies
+        run: bash scripts/install_jazzy_deps.sh
+      - name: Run launch tests and analyze the generated bags
+        run: bash scripts/reproduce.sh '${{ matrix.seed }}' 'results/seed-${{ matrix.seed }}'
+      - name: Upload bags, reports and test diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fieldfleet-seed-${{ matrix.seed }}
+          path: |
+            results/seed-${{ matrix.seed }}/
+            build/fieldfleet_scenarios/launch_test/
+            build/fieldfleet_scenarios/test_results/
+            log/latest_test/fieldfleet_scenarios/
+          if-no-files-found: warn
+          retention-days: 14

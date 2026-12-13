@@ -1,0 +1,53 @@
+{
+  "fieldfleet-analysis": {
+    "commit": "5597d5be7daed25bffe7e69fb10142b35b18746c",
+    "sha256": {
+      "README.md": "4b9b52b081a38fd42576e0d88c7b76615f24ff29f64f8e4f5298638f3e52b38a",
+      "pyproject.toml": "030acb4344dc61a17054ee1517838b6e322aa59d22bd1153baa00952bc08eecd",
+      "src/fieldfleet_analysis/__init__.py": "b2ab5a6f738ce0ec1b80df9ee425c2678f1baf4bb5b0a4ce67dc6580680bbd02",
+      "src/fieldfleet_analysis/__main__.py": "fca20d887a3a2603bd5e0f0c20d47f51a17c595338e1bc5a740f673c6803ae30",
+      "src/fieldfleet_analysis/bag.py": "8c8c91a1262147ce3f34148effbb98df3e5e89804a48b2f04c501e25af28e662",
+      "src/fieldfleet_analysis/demo.py": "13a85a7784c5edd50e6447f01fce7a7a2e9d1e1f359da08d2b042a6a76f72ef5",
+      "src/fieldfleet_analysis/metrics.py": "e177662b7493cc8c0d9660ea37fa9bcd03c4f2ebbca84b7921183f9eee078a7b",
+      "src/fieldfleet_analysis/output.py": "3d0c1ef40448af9c063dc4401f976214d74d1977622e924800072e07e81a3d8a",
+      "src/fieldfleet_analysis/plot.py": "dc41befad10de3e4f2c1c353aed3d739a54eba47f502ce9980840cdb2ee63fd9"
+    },
+    "url": "https://github.com/SungHyunC/fieldfleet-analysis.git"
+  },
+  "fieldfleet-behavior": {
+    "commit": "2155ee5044b6d9aa235798353f15b3a8573fcce7",
+    "sha256": {
+      "CMakeLists.txt": "16184253daccfe525a4774fcdbf19a6897ad77b47f20ef167d2df8df30ae54cd",
+      "include/fieldfleet/behavior.hpp": "993d335b99bd40132fa8338560bde1c79f5811ec2fe2dfc124332b0dd5b3c03f",
+      "src/behavior.cpp": "f6f1b25497539977ddb4f9388eb34d32ef8cfc7088092afea7b566988a444895"
+    },
+    "url": "https://github.com/SungHyunC/fieldfleet-behavior.git"
+  },
+  "fieldfleet-coordinator": {
+    "commit": "a7cb535701e181af79dd79760bcf439c62676d88",
+    "sha256": {
+      "CMakeLists.txt": "9838a41d4e55d2d119a6e11c52aaf914e0f13f3ec92add5fb5e7f052c92356a2",
+      "include/fieldfleet/coordinator.hpp": "62a43b2114077bde73ea31b84dc68e795b36ac31d39661132c71a77441e81646",
+      "src/coordinator.cpp": "d5c933ec97d01a1d781c666c26766ce6d4539314d87818488737e1c1064adf17"
+    },
+    "url": "https://github.com/SungHyunC/fieldfleet-coordinator.git"
+  },
+  "fieldfleet-planner": {
+    "commit": "35318a9e89c5a2277a92630f199080d2f5cc7ee9",
+    "sha256": {
+      "CMakeLists.txt": "16b122e133ed462d79ade03a47fb1fae85fab4c9a0034573de4651c6a8b5013c",
+      "include/fieldfleet/planner.hpp": "a170c4c37f43d3a09dbe9a23fefdad32a0306e005ab0dfcd0e128da35e792b03",
+      "src/planner.cpp": "177006065f6dda4d572e034343096403a321ee29aebe27234beca0c570fe5009"
+    },
+    "url": "https://github.com/SungHyunC/fieldfleet-planner.git"
+  },
+  "fieldfleet-sim": {
+    "commit": "c4eeb120968f82f14d7205650c9c768da8184a6e",
+    "sha256": {
+      "CMakeLists.txt": "af22a105fc995cb9bdddc4b688dc7f68515c02d75c7208a58564e19f202ee67b",
+      "include/fieldfleet/sim.hpp": "b00537d98109948bf9aeedbfd40fc3df0c1139b6f124cfaf3be16f4f95f96447",
+      "src/sim.cpp": "a73500b1d178bfcc9258dd1292b3a83b104160583958eafbe41a40759fcc223d"
+    },
+    "url": "https://github.com/SungHyunC/fieldfleet-sim.git"
+  }
+}

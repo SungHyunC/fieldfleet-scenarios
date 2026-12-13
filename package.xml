@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>fieldfleet_scenarios</name>
+  <version>0.1.0</version>
+  <description>Deterministic ROS 2 scenarios for a simulated civilian land survey</description>
+  <maintainer email="SungHyunC@users.noreply.github.com">SungHyunC</maintainer>
+  <license>All rights reserved</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rosbag2_cpp</depend>
+  <depend>std_msgs</depend>
+  <build_depend>yaml-cpp</build_depend>
+  <build_depend>nlohmann-json-dev</build_depend>
+  <exec_depend>rosbag2_storage_sqlite3</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>rosbag2_py</test_depend>
+  <test_depend>rclpy</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
