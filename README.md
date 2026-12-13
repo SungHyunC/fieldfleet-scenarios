@@ -2,6 +2,14 @@
 
 FieldFleet runs a civilian land survey on a synthetic grid. Three simulated drones take off, follow A* waypoints around a forbidden rectangle, survey nine cells, and land at their assigned pads. In the seed-42 crash run, drone 1 stopped at **10.0 s** while the fleet had finished **3 of 9 tasks**. Drone 0 took over its three assignments, and the two survivors landed with **9 of 9 complete** at **33.0 s**.
 
+This replay follows the integrated seed-42 crash run from launch through task reassignment and both surviving landings.
+
+![Animated 3D replay of the seed-42 FieldFleet survey: drone 1 fails at 10 seconds, drone 0 takes over three tasks, and both survivors land at 33 seconds with nine of nine cells surveyed.](https://raw.githubusercontent.com/SungHyunC/fieldfleet-scenarios/a0c29b0e31e735e0719d9279e11bb2d7b78dfc53/docs/media/fieldfleet-seed42-replay.webp)
+
+**[Watch the full 1080p replay (MP4)](https://raw.githubusercontent.com/SungHyunC/fieldfleet-scenarios/a0c29b0e31e735e0719d9279e11bb2d7b78dfc53/docs/media/fieldfleet-seed42-replay.mp4)**
+
+The airframes, scale, attitude, and visual cues are illustrative. [Recording provenance and render steps](docs/replay/README.md)
+
 ![Plan-view trajectories from the seed-42 crash bag. All tracks use the corridor south of the forbidden rectangle. A cross marks the crash, and the run summary shows nine tasks complete and three reassignments.](docs/crash-seed42.png)
 
 ## Quick start
@@ -84,7 +92,7 @@ The analysis CLI measured the following simulated times and sampled minima. All 
 | Blocked corridor | 29.5 s | 38.0 s | 48.0 s | 4.0 m |
 | Proximity | 25.5 s | 33.0 s | 43.5 s | 2.0 m |
 
-The crash runs had two, three, and two reassignments for seeds 7, 42, and 101 respectively. The proximity runs had one, one, and two threshold entries in the same seed order. The preview is the analyzer's original seed-42 crash PNG. Its 67 frames record 134 m of cumulative sampled fleet travel.
+The crash runs had two, three, and two reassignments for seeds 7, 42, and 101 respectively. The proximity runs had one, one, and two threshold entries in the same seed order. The plan-view image is the analyzer's original seed-42 crash PNG. Its 67 frames record 134 m of cumulative sampled fleet travel.
 
 ## Debugging the recovery
 
