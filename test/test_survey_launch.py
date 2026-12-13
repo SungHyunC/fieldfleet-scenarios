@@ -13,6 +13,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 import launch_testing
 from launch_testing.actions import ReadyToTest
+from launch_testing.markers import keep_alive
 from rclpy.serialization import deserialize_message
 import rosbag2_py
 from std_msgs.msg import String
@@ -21,6 +22,7 @@ import yaml
 from survey_expectations import check_survey
 
 
+@keep_alive
 def generate_test_description():
     seed = int(os.environ.get("FIELDFLEET_SEED", "42"))
     supplied = os.environ.get("FIELDFLEET_TEST_OUTPUT")
