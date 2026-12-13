@@ -1,10 +1,12 @@
 # FieldFleet Scenarios
 
-FieldFleet runs a civilian land survey on a synthetic grid. Three simulated drones take off, follow A* waypoints around a forbidden rectangle, survey nine cells, and land at their assigned pads. A crash variant redistributes unfinished cells to the survivors. A second variant closes the only corridor for four simulated seconds to exercise the mission state machine's hold and resume behavior.
+FieldFleet runs a civilian land survey on a synthetic grid. Three simulated drones take off, follow A* waypoints around a forbidden rectangle, survey nine cells, and land at their assigned pads. In the seed-42 crash run, drone 1 stopped at **10.0 s** while the fleet had finished **3 of 9 tasks**. Drone 0 took over its three assignments, and the two survivors landed with **9 of 9 complete** at **33.0 s**.
+
+![Plan-view trajectories from the seed-42 crash bag. All tracks use the corridor south of the forbidden rectangle. A cross marks the crash, and the run summary shows nine tasks complete and three reassignments.](docs/crash-seed42.png)
 
 ## Quick start
 
-Use Ubuntu 24.04 with [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) installed, or use the official `ros:jazzy-ros-base-noble` container. From a clean checkout, the scripts install the extra packages, build the demo, run the four launch tests, and analyze the resulting bags.
+Use Ubuntu 24.04 with ROS 2 Jazzy installed, or use the official `ros:jazzy-ros-base-noble` container. From a clean checkout, the scripts install the extra packages, build the demo, run the launch tests, and analyze the resulting bags. [Jazzy installation](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html)
 
 ```bash
 git clone https://github.com/SungHyunC/fieldfleet-scenarios.git
@@ -31,7 +33,7 @@ ros2 launch fieldfleet_scenarios survey.launch.py scenario:=crash seed:=42 bag_d
 .venv/bin/python -m fieldfleet_analysis survey-bag --output results/one-crash
 ```
 
-`scenario` accepts `baseline`, `crash`, `blocked`, or `proximity`. Set `scenario_file` to run a custom YAML. Pass a new directory for `bag_dir`. The simulation samples every 0.5 simulated seconds and runs as fast as the process can advance. To inspect or replay the complete stream, use the closed bag.
+`scenario` accepts `baseline`, `crash`, `blocked`, or `proximity`. Set `scenario_file` to run a custom YAML. Pass a new directory for `bag_dir`. The simulation samples every 0.5 simulated seconds and runs as fast as the process can advance. Use `ros2 bag info survey-bag` to inspect the closed log or `ros2 bag play survey-bag` to replay it. The in-process recorder captures every frame, while live subscribers can miss frames during discovery.
 
 ## Architecture
 
@@ -62,12 +64,45 @@ Each vehicle turns before translating and moves at most one cardinal cell per ti
 
 The recorder writes one `std_msgs/msg/String` JSON fleet frame per tick on `/fieldfleet/frames` using ROS 2 CDR and SQLite3. Coordinates are local east, north, and up in metres. The JSON includes the [analysis package's v1 fields](https://github.com/SungHyunC/fieldfleet-analysis/blob/5597d5be7daed25bffe7e69fb10142b35b18746c/docs/frame-contract.md) and adds task ownership, cycle status and temporary closures. Simulation time starts at zero and bag timestamps use a fixed one-second offset.
 
+## Scenario verification
+
+| Scenario | What the launch tests verify |
+| --- | --- |
+| [Baseline](scenarios/baseline.yaml) | All nine tasks complete. Three healthy drones return through the corridor and land. A duplicate run at the same seed produces identical CDR messages and timestamps. |
+| [Crash](scenarios/crash.yaml) | Drone 1 freezes on tick 20. Its unfinished tasks transfer on that tick, completed cells stay complete, and both survivors land. |
+| [Blocked corridor](scenarios/blocked.yaml) | The only corridor closes at 1.5 s. All three drones hold their pose until it reopens at 5.5 s, then resume and finish. |
+| [Proximity](scenarios/proximity.yaml) | Drones 0 and 1 share a cruise altitude and trigger an airborne alert below the 2.5 m threshold. The survey still finishes. |
+
+Tests also verify a forced deadline. The node closes a two-frame bag, writes an `incomplete` terminal frame, and exits with code `2`. The normal launch reports a nonzero result if the node exits unsuccessfully. See the [launch tests](test/test_survey_launch.py) and [artifact checks](scripts/check_analysis.py).
+
+The analysis CLI measured the following simulated times and sampled minima. All 12 runs completed nine of nine tasks. Seeds 7, 42, and 101 produced distinct pose traces for each scenario. The [workflow artifacts](https://github.com/SungHyunC/fieldfleet-scenarios/actions/workflows/integration.yml) contain each bag, plot, and report.
+
+| Scenario | Seed 7 elapsed | Seed 42 elapsed | Seed 101 elapsed | Minimum separation |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 25.5 s | 33.5 s | 43.5 s | 4.0 m |
+| Crash | 25.5 s | 33.0 s | 43.5 s | 4.0 m |
+| Blocked corridor | 29.5 s | 38.0 s | 48.0 s | 4.0 m |
+| Proximity | 25.5 s | 33.0 s | 43.5 s | 2.0 m |
+
+The crash runs had two, three, and two reassignments for seeds 7, 42, and 101 respectively. The proximity runs had one, one, and two threshold entries in the same seed order. The preview is the analyzer's original seed-42 crash PNG. Its 67 frames record 134 m of cumulative sampled fleet travel.
+
+## Debugging the recovery
+
+After the seed-42 run, select the crash tick from the exported event timeline.
+
+```bash
+awk -F, '$3 == 20 && ($6 == "crash" || $6 == "reassignment")' \
+  results/seed-42/analysis/crash/events.csv
+```
+
+The crash row records drone `1`, simulation time `10.0` s and bag stamp `11000000000` ns. The next three rows transfer tasks `1`, `4`, and `7` to drone `0`. The failed drone stays at `(7, 1, 8)` m and retains no task. The survivors land at their pads after all nine tasks complete. Use `summary.csv` for the run totals and the report for the ordered event timeline.
+
 ## Source snapshots
 
 The default build requires only this checkout. [The lock manifest](vendor/lock.json) records each sibling repository, its exact commit and SHA-256 for each allowed file. The snapshot contains CMake library sources and the Python analysis package with its packaging metadata. `python3 scripts/vendor_sources.py verify` checks file allowlists and hashes offline. `python3 scripts/vendor_sources.py refresh` fetches each upstream `main` using your existing Git access and copies files directly from the commit blobs.
 
-To use already-cloned siblings, run `python3 scripts/vendor_sources.py verify --upstream-root /path/to/siblings` and pass `-DFIELDFLEET_SIBLING_ROOT=/path/to/siblings` to CMake. The offline verifier checks that each checkout and its files match the pins. CI builds from the checked-in snapshot.
+To use already-cloned siblings, set `FIELDFLEET_SIBLING_ROOT=/path/to/siblings` when running `scripts/reproduce.sh`. The offline verifier checks that every checkout and its allowlisted files match the pins before building and installing. `-DFIELDFLEET_SIBLING_ROOT=/path/to/siblings` selects the override for CMake-only builds. CI builds from the checked-in snapshot.
 
 ## Scope and limitations
 
-The demo models discrete movement, fixed altitude lanes, ideal telemetry, static pads, and a flat synthetic grid. The separation monitor reports sampled distance and alerts at threshold entry. It does not issue avoidance commands or predict proximity between samples. The telemetry captures grid range and the full sampled segment is checked against rectangular boundaries in the bundled scenarios. The demo uses a single sortie and permanently freezes a crashed vehicle. The mission stops at its configured tick limit when coverage or landing cannot finish.
+The demo models discrete movement, fixed altitude lanes, ideal telemetry, static pads, and a flat synthetic grid. The separation monitor includes landed vehicles until the run ends, removes failed vehicles at the crash tick, and alerts only on threshold entry. It supplies sampled measurements without predictive avoidance. The planner checks static occupancy and the scripted corridor. A custom closure must leave every occupied cell free when it takes effect. The simulator uses a single sortie and permanently freezes a failed vehicle. The mission stops at its configured tick limit when coverage or landing cannot finish.

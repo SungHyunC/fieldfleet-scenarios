@@ -78,8 +78,13 @@ def read_bag(test, path):
 
 
 class TestRun(unittest.TestCase):
-    def test_result_logged(self, proc_output):
+    def test_result_logged(self, proc_output, proc_info, run):
         proc_output.assertWaitFor("Survey result", timeout=25)
+        # Active tests trigger launch shutdown when they finish. Wait for each node
+        # to return on its own so the harness cannot interrupt rclcpp teardown.
+        process_count = 2 if "replay" in run else 1
+        for index in range(1, process_count + 1):
+            proc_info.assertWaitForShutdown(process=f"fieldfleet_survey-{index}", timeout=10)
 
 
 @launch_testing.post_shutdown_test()
