@@ -10,11 +10,13 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 import launch_testing
 from launch_testing.actions import ReadyToTest
 from rclpy.serialization import deserialize_message
 import rosbag2_py
 from std_msgs.msg import String
+import yaml
 
 from survey_expectations import check_survey
 
@@ -32,6 +34,14 @@ def generate_test_description():
     def start(context):
         name = LaunchConfiguration("scenario").perform(context)
         run.update(name=name, seed=seed, path=bags / name, scratch=scratch)
+        if name == "tick_limit":
+            config = yaml.safe_load((share / "scenarios" / "baseline.yaml").read_text())
+            config.update(name=name, max_ticks=1)
+            path = bags / "tick_limit.yaml"
+            path.write_text(yaml.safe_dump(config), encoding="utf-8")
+            node = Node(package="fieldfleet_scenarios", executable="fieldfleet_survey", output="screen",
+                        parameters=[{"scenario_file": str(path), "seed": seed, "bag_dir": str(run["path"])}])
+            return [node]
         outputs = [run["path"]]
         if name == "baseline":
             run["replay"] = bags / "baseline_replay"
@@ -39,10 +49,10 @@ def generate_test_description():
         return [IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(launch_file)),
             launch_arguments={"scenario": name, "seed": str(seed), "bag_dir": str(path)}.items(),
-        ) for path in outputs] + [ReadyToTest()]
+        ) for path in outputs]
 
     return LaunchDescription([
-        DeclareLaunchArgument("scenario"), OpaqueFunction(function=start),
+        DeclareLaunchArgument("scenario"), OpaqueFunction(function=start), ReadyToTest(),
     ]), {"run": run}
 
 
@@ -74,11 +84,16 @@ class TestRun(unittest.TestCase):
 
 @launch_testing.post_shutdown_test()
 class TestCompletedBag(unittest.TestCase):
-    def test_exit(self, proc_info):
-        launch_testing.asserts.assertExitCodes(proc_info)
+    def test_exit(self, proc_info, run):
+        launch_testing.asserts.assertExitCodes(proc_info, allowable_exit_codes=[2 if run["name"] == "tick_limit" else 0])
 
     def test_fleet_semantics(self, run):
         frames, messages = read_bag(self, run["path"])
+        if run["name"] == "tick_limit":
+            self.assertEqual([frame["tick"] for frame in frames], [0, 1])
+            self.assertEqual(frames[-1]["status"], "incomplete")
+            self.assertEqual(frames[-1]["completed_tasks"], 0)
+            return
         check_survey(self, frames, run["name"], run["seed"])
         if "replay" in run:
             _, replay_messages = read_bag(self, run["replay"])

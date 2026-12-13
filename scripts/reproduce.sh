@@ -12,17 +12,27 @@ if [[ -e "$output/bags" ]]; then
 fi
 mkdir -p "$output/bags"
 
-python3 scripts/vendor_sources.py verify
+upstream_root=$PWD/vendor
+if [[ -n ${FIELDFLEET_SIBLING_ROOT:-} ]]; then
+    upstream_root=$(realpath "$FIELDFLEET_SIBLING_ROOT")
+    python3 scripts/vendor_sources.py verify --upstream-root "$upstream_root"
+else
+    python3 scripts/vendor_sources.py verify
+fi
 source /opt/ros/jazzy/setup.bash
 export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export FIELDFLEET_SEED=$seed FIELDFLEET_TEST_OUTPUT=$output/bags
 colcon build --merge-install --packages-select fieldfleet_scenarios --cmake-args \
-    -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+    -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON "-DFIELDFLEET_SIBLING_ROOT=$upstream_root"
 source install/setup.bash
 
 analysis_source=$(mktemp -d)
 trap 'rm -rf -- "$analysis_source"' EXIT
-cp -R vendor/fieldfleet-analysis/. "$analysis_source/"
+analysis_checkout=$upstream_root/fieldfleet-analysis
+mkdir -p "$analysis_source/src/fieldfleet_analysis"
+cp "$analysis_checkout/"{README.md,pyproject.toml} "$analysis_source/"
+cp "$analysis_checkout/src/fieldfleet_analysis/"{__init__,__main__,bag,demo,metrics,output,plot}.py \
+    "$analysis_source/src/fieldfleet_analysis/"
 python3 -m venv .venv
 .venv/bin/python -m pip install "$analysis_source"
 

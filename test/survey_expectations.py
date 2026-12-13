@@ -33,6 +33,13 @@ def check_survey(test, frames, scenario, seed):
     alert_entries = set()
     timeline = []
     moves = [0, 0, 0]
+    allowed = {
+        ("idle", "takeoff"), ("takeoff", "outbound"), ("outbound", "survey"),
+        ("survey", "hold"), ("hold", "outbound"), ("hold", "return_home"),
+        ("return_home", "landing"), ("landing", "landed"),
+    }
+    if scenario == "blocked":
+        allowed.update({("takeoff", "hold"), ("hold", "takeoff"), ("outbound", "hold")})
     for tick, frame in enumerate(frames):
         test.assertEqual(frame["schema_version"], 1)
         test.assertEqual((frame["scenario"], frame["seed"], frame["tick"], frame["time_s"]),
@@ -58,6 +65,11 @@ def check_survey(test, frames, scenario, seed):
             timeline.append((tick, event))
             if kind == "transition":
                 test.assertEqual(event["from"], states[drone])
+                if event["to"] == "failed":
+                    test.assertEqual((scenario, tick, drone, event["reason"]),
+                                     ("crash", 20, 1, "critical_fault"))
+                else:
+                    test.assertIn((event["from"], event["to"]), allowed)
                 states[drone] = event["to"]
             elif kind == "task_completed":
                 task = event["task_id"]
