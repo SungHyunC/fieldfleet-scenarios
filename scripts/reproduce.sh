@@ -58,6 +58,7 @@ done
 if [[ $test_status == 0 && $analysis_status == 0 ]]; then
     ros2 launch fieldfleet_scenarios survey.launch.py scenario:=crash "seed:=$seed" \
         "bag_dir:=$output/bags/crash_cli"
+    ros2 bag info "$output/bags/crash_cli" | tee "$output/crash-bag-info.txt"
     .venv/bin/python -m fieldfleet_analysis "$output/bags/crash_cli" --output "$output/analysis/crash_cli"
     for artifact in summary.csv events.csv report.md; do
         cmp "$output/analysis/crash/$artifact" "$output/analysis/crash_cli/$artifact"
